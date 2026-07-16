@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sovereign Ride | Premium Rideshare & Tour Platform</title>
+    <style>
+        :root {
+            --primary-bg: #0b0f19;
+            --card-bg: #151c2c;
+            --accent-gold: #d4af37;
+            --accent-gold-hover: #f3cf65;
+            --text-main: #f3f4f6;
+            --text-muted: #9ca3af;
+            --success-green: #10b981;
+            --danger-red: #ef4444;
+            --border-color: #242f47;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--primary-bg);
+            color: var(--text-main);
+            line-height: 1.6;
+        }
+
+        /* Top Navigation & Role Switcher */
+        nav {
+            background-color: #000000;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--accent-gold);
+            letter-spacing: 1px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .role-selector {
+            display: flex;
+            background: #1f2937;
+            border-radius: 30px;
+            padding: 4px;
+        }
+
+        .role-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            padding: 0.5rem 1.2rem;
+            font-size: 0.9rem;
+            font-weight: 600;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .role-btn.active {
+            background-color: var(--accent-gold);
+            color: #000000;
+        }
+
+        /* Responsive Layout Panels */
+        .app-container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+
+        .view-panel {
+            display: none;
+            animation: fadeIn 0.4s ease-in-out forwards;
+        }
+
+        .view-panel.active-panel {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Grid Layouts */
+        .grid-layout {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 2rem;
+        }
+
+        @media (min-width: 900px) {
+            .grid-layout {
+                grid-template-columns: 1.2fr 0.8fr;
+            }
+        }
+
+        /* Styled Card Elements */
+        .card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 2rem;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+        }
+
+        .card h2 {
+            margin-bottom: 1.5rem;
+            font-size: 1.6rem;
+            color: var(--accent-gold);
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 0.75rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        /* Inputs & Interactive Form Fields */
+        .form-group {
+            margin-bottom: 1.2rem;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-muted);
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 0.9rem;
+            background-color: #0d131f;
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: all 0.2s ease;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--accent-gold);
+            box-shadow: 0 0 0 2px rgba(212, 175, 55, 0.2);
+        }
+
+        /* Buttons styling */
+        .btn {
+            width: 100%;
+            padding: 1rem;
+            background-color: var(--accent-gold);
+            color: #000;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn:hover {
+            background-color: var(--accent-gold-hover);
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            background-color: transparent;
+            color: var(--text-main);
+            border: 1px solid var(--border-color);
+            margin-top: 0.5rem;
+        }
+
+        .btn-secondary:hover {
+            background-color: rgba(255, 255, 255, 0.05);
+        }
+
+        /* Interactive Notification & Matching Banners */
+        .alert-banner {
+            background-color: #2a1b1b;
+            border-left: 4px solid var(--danger-red);
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1.5rem;
+            color: #fca5a5;
+            font-size: 0.95rem;
+        }
+
+        .alert-banner.info-alert {
+            background-color: #1b262a;
+            border-left: 4px solid #3b82f6;
+            color: #93c5fd;
+        }
+
+        /* Dynamic Receipt Panel */
+        .receipt {
+            background-color: #0d131f;
+            border-radius: 8px;
+            padding: 1.5rem;
+            border: 1px dashed var(--border-color);
+            margin-bottom: 1.5rem;
+        }
+
+        .receipt-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.75rem;
+            font-size: 0.95rem;
+        }
+
+        .receipt-row.total-row {
+            border-top: 1px solid var(--border-color);
+            padding-top: 0.75rem;
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--accent-gold);
+        }
+
+        /* Status & Badge Indicators */
+        .badge {
+            display: inline-block;
+            padding: 0.25rem 0.6rem;
+            font-size: 0.75rem;
+            font-weight: 700;
+            border-radius: 4px;
+            text-transform: uppercase;
+        }
+
+        .badge-online { background-color: rgba(16, 185, 129, 0.2); color: var(--success-green); }
+        .badge-offline { background-color: rgba(239, 68, 68, 0.2); color: var(--danger-red); }
+        .badge-tour { background-color: rgba(212, 175, 55, 0.2); color: var(--accent-gold); }
+
+        /* Checklist styles for Safety Verifications */
+        .safety-checklist {
+            background-color: #1a2333;
+            border-radius: 8px;
+            padding: 1.25rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .safety-checklist h4 {
+            color: var(--accent-gold);
+            margin-bottom: 0.8rem;
+            font-size: 1rem;
+        }
+
+        .check-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            margin-bottom: 0.8rem;
+            cursor: pointer;
+        }
+
+        .check-item input {
+            width: auto;
+            margin-top: 4px;
+            cursor: pointer;
+            transform: scale(1.1);
+        }
+
+        .check-item label {
+            text-transform: none;
+            color: var(--text-main);
+            font-weight: normal;
+            font-size: 0.95rem;
+            cursor: pointer;
+        }
+
+        /* Sidebar lists & informational lists */
+        .quick-list {
+            list-style: none;
+        }
+
+        .quick-list li {
+            padding: 0.8rem 0;
+            border-bottom: 1px solid var(--border-color);
+            font-size: 0.9rem;
+        }
+
+        .quick-list li:last-child {
+            border-bottom: none;
+        }
+
+        .quick-list strong {
+            color: var(--accent-gold);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header & Platform Nav Interface -->
+    <nav>
+        <div class="logo">⚜️ SOVEREIGN RIDE</div>
+        <div class="role-selector">
+            <button class="role-btn active" id="btn-passenger" onclick="switchView('passenger')">Passenger Portal</button>
+            <button class="role-btn" id="btn-driver" onclick="switchView('driver')">Driver Dashboard</button>
+        </div>
+    </nav>
+
+    <div class="app-container">
+
+        <!-- ========================================== -->
+        <!--  PHASE 2: PASSENGER PORTAL                 -->
+        <!-- ========================================== -->
+        <div id="view-passenger" class="view-panel active-panel">
+            <div class="grid-layout">
+                
+                <!-- Left Column: Booking Form -->
+                <div class="card">
+                    <h2>
+                        Book Your Trip
+                        <select id="ride-category" onchange="toggleTourInputs()" style="width: auto; font-size: 0.9rem; padding: 0.4rem;">
+                            <option value="standard">Standard Point-to-Point</option>
+                            <option value="tour">Private Chauffeur Tour</option>
+                        </select>
+                    </h2>
+
+                    <!-- Standard Form Elements -->
+                    <div id="form-standard">
+                        <div class="form-group">
+                            <label>Pickup Location</label>
+                            <input type="text" id="pass-pickup" value="Grand Hotel Continental">
+                        </div>
+                        <div class="form-group">
+                            <label>Drop-Off Destination</label>
+                            <input type="text" id="pass-dest" value="International Airport Terminal 1">
+                        </div>
+                        <div class="form-group">
+                            <label>Estimated Distance (Miles)</label>
+                            <input type="number" id="pass-distance" value="12" min="1" max="150" onchange="recalculateQuotes()">
+                        </div>
+                        <div class="form-group">
+                            <label>Vehicle Class Tier</label>
+                            <select id="pass-tier" onchange="recalculateQuotes()">
+                                <option value="economy">Sovereign Classic (Sedan)</option>
+                                <option value="executive">Sovereign Executive (SUV)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Private Tour Specialized Inputs (Phase 4) -->
+                    <div id="form-tour" class="hidden">
+                        <div class="form-group">
+                            <label>Tour Start Location</label>
+                            <input type="text" id="tour-pickup" value="Grand Hotel Continental">
+                        </div>
+                        <div class="form-group">
+                            <label>Tour Type Selection</label>
+                            <select id="tour-type" onchange="recalculateQuotes()">
+                                <option value="hourly">Hourly Dedicated Charter</option>
+                                <option value="winery">Winery & Estates Scenic Tour</option>
+                                <option value="historical">Historical Monuments Trail</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Charter Duration (Hours)</label>
+                            <input type="number" id="tour-hours" value="4" min="2" max="12" onchange="recalculateQuotes()">
+                        </div>
+                        <div class="form-group">
+                            <label>Guest Concierge Instructions (Optional)</label>
+                            <textarea id="tour-notes" rows="2" placeholder="Requests, refreshments, itinerary plans..."></textarea>
+                        </div>
+                    </div>
+
+                    <!-- Dynamic Fare Display Panel -->
+                    <div class="receipt">
+                        <div class="receipt-row">
+                            <span>Base Booking Rate:</span>
+                            <span id="rec-base">$0.00</span>
+                        </div>
+                        <div class="receipt-row">
+                            <span>Distance/Time Allocation:</span>
+                            <span id="rec-variable">$0.00</span>
+                        </div>
+                        <div class="receipt-row">
+                            <span>Security & Platform Fee:</span>
+                            <span id="rec-platform">$3.50</span>
+                        </div>
+                        <div class="receipt-row total-row">
+                            <span>Grand Quote Total:</span>
+                            <span id="rec-total">$0.00</span>
+                        </div>
+                    </div>
+
+                    <button class="btn" onclick="requestRideBooking()" id="booking-cta">Request Reservation</button>
+                </div>
+
+                <!-- Right Column: Safety Information / Active Matching Hub -->
+                <div class="info-panel">
+                    
+                    <!-- App State Matching Card (Synchronizes dynamically) -->
+                    <div class="card" id="passenger-status-card">
+                        <h2>Ride Match Status</h2>
+                        <div class="alert-banner info-alert" id="pass-state-banner">
+                            No ride currently active. Select options and press "Request Reservation" to begin matching.
+                        </div>
+
+                        <!-- Check list to verify match (Phase 5) -->
+                        <div id="safety-verify-module" class="hidden">
+                            <div class="safety-checklist">
+                                <h4>🛡️ Active Safety Gate</h4>
+                                <p style="font-size: 0.85rem; margin-bottom: 1rem; color: var(--text-muted);">
+                                    Checking these matches ensures you do not board a vehicle operated by an unregistered stranger.
+                                </p>
+                                <div class="check-item">
+                                    <input type="checkbox" id="v1" onchange="evalSafetyGate()">
+                                    <label for="v1">Vehicle model matches: <strong id="val-car">Silver Genesis G90</strong></label>
+                                </div>
+                                <div class="check-item">
+                                    <input type="checkbox" id="v2" onchange="evalSafetyGate()">
+                                    <label for="v2">License plate registration matches: <strong id="val-plate">SV-1092</strong></label>
+                                </div>
+                                <div class="check-item">
+                                    <input type="checkbox" id="v3" onchange="evalSafetyGate()">
+                                    <label for="v3">Driver correctly named me when prompted: <em>"Who are you picking up?"</em></label>
+                                </div>
+                            </div>
+                            
+                            <button class="btn" id="pay-btn" style="background-color: var(--success-green); color: white;" disabled onclick="executeRidePayment()">
+                                Complete Ride Securely
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Safety Standard Card -->
+                    <div class="card">
+                        <h2 style="font-size:1.3rem;">Safety Foundations</h2>
+                        <ul class="quick-list">
+                            <li>Always check the <strong>License Plate</strong>. The license number is a municipal requirement, which ensures driver authentication.</li>
+                            <li>Never reveal your identity first. Say, <em>"Who is your reservation for?"</em> instead of asking <em>"Are you here for me?"</em>.</li>
+                            <li>Use in-app tracking logs to confirm coordinates in real-time.</li>
+                        </ul>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!--  PHASE 3: DRIVER DASHBOARD                 -->
+        <!-- ========================================== -->
+        <div id="view-driver" class="view-panel">
+            <div class="grid-layout">
+                
+                <!-- Left Column: Active Orders & Matching System -->
+                <div class="card">
+                    <h2>
+                        Incoming Dispatch Requests
+                        <span class="badge badge-offline" id="driver-status-badge">OFFLINE</span>
+                    </h2>
+
+                    <div class="form-group" style="margin-bottom: 1.5rem;">
+                        <button class="btn" id="btn-toggle-duty" onclick="toggleDutyState()" style="background-color: #3b82f6; color: white;">
+                            Go Active (Online Duty)
+                        </button>
+                    </div>
+
+                    <!-- Display Queue Panel for Dispatch -->
+                    <div id="dispatch-empty" class="alert-banner info-alert" style="text-align: center; padding: 2.5rem 1rem;">
+                        You are currently offline or awaiting incoming passenger allocations. Change status to Active to stream dispatch orders.
+                    </div>
+
+                    <div id="dispatch-card" class="hidden" style="background-color: #0d131f; padding: 1.5rem; border: 1px solid var(--border-color); border-radius: 8px;">
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 1rem; border-bottom: 1px solid var(--border-color); padding-bottom: 0.5rem;">
+                            <span id="disp-badge" class="badge badge-online">Standard Ride</span>
+                            <span style="color: var(--accent-gold); font-weight: 700;" id="disp-payout">$0.00 Payout</span>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>Pickup Location</label>
+                            <p id="disp-pickup" style="font-weight: 600; font-size: 1.1rem; margin-bottom: 0.5rem;"></p>
+                        </div>
+                        <div class="form-group">
+                            <label>Drop-off / Destination</label>
+                            <p id="disp-dest" style="font-weight: 600; font-size: 1.1rem; margin-bottom: 0.5rem;"></p>
+                        </div>
+                        <div class="form-group" id="disp-details-group">
+                            <label>Routing Metadata</label>
+                            <p style="font-size: 0.9rem; color: var(--text-muted);" id="disp-metadata"></p>
+                        </div>
+
+                        <div style="display: flex; gap: 1rem; margin-top: 1.5rem;">
+                            <button class="btn" style="background-color: var(--success-green); color: white;" onclick="driverAcceptJob()">Accept Dispatch</button>
+                            <button class="btn btn-secondary" style="margin:0;" onclick="driverRejectJob()">Reject</button>
+                        </div>
+                    </div>
+
+                    <!-- Current Active Ride Control screen for drivers -->
+                    <div id="driver-progress-card" class="hidden" style="text-align: center; padding: 2rem 0;">
+                        <div class="alert-banner info-alert" id="driver-progress-banner">
+                            Route is currently active. Coordinate with passengers.
+                        </div>
+                        <button class="btn" onclick="driverMarkArrived()" id="driver-action-btn">Arrive At Pickup Point</button>
+                    </div>
+                </div>
+
+                <!-- Right Column: Driver Metrics -->
+                <div class="card">
+                    <h2>Operational Stats</h2>
+                    <table style="width: 100%; text-align: left; border-collapse: collapse; font-size: 0.95rem;">
+                        <tr style="border-bottom: 1px solid var(--border-color);">
+                            <td style="padding: 10px 0; color: var(--text-muted);">Simulated Plate No.</td>
+                            <td style="padding: 10px 0; font-weight: 700; text-align: right;">SV-1092</td>
+                        </tr>
+                        <tr style="border-bottom: 1px solid var(--border-color);">
+                            <td style="padding: 10px 0; color: var(--text-muted);">Assigned Vehicle</td>
+                            <td style="padding: 10px 0; font-weight: 700; text-align: right;">Silver Genesis G90</td>
+                        </tr>
+                        <tr style="border-bottom: 1px solid var(--border-color);">
+                            <td style="padding: 10px 0; color: var(--text-muted);">Current Driver Rating</td>
+                            <td style="padding: 10px 0; color: var(--accent-gold); text-align: right;">★ 4.98</td>
+                        </tr>
+                        <tr style="border-bottom: 1px solid var(--border-color);">
+                            <td style="padding: 10px 0; color: var(--text-muted);">Shift Earnings</td>
+                            <td style="padding: 10px 0; font-weight: 700; text-align: right; color: var(--success-green);" id="earnings-display">$0.00</td>
+                        </tr>
+                    </table>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+
+    <footer>
+        <p>&copy; 2026 Sovereign Ride System. Designed to deploy safely to GitHub Pages with seamless local execution.</p>
+    </footer>
+
+    <!-- ========================================== -->
+    <!--  SCRIPT CONTROLLERS & PHASES               -->
+    <!-- ========================================== -->
+    <script>
+        // --- GLOBAL RUNTIME STATE ---
+        const state = {
+            activeRole: 'passenger',
+            driverOnline: false,
+            driverShiftEarnings: 0.00,
+            activeJob: null,      // Holds active ride dispatch details
+            jobStatus: 'idle',    // idle -> requested -> matched -> driver_arrived -> in_progress -> complete
+        };
+
+        // --- PHASE 1 & 4: DYNAMIC PRICING ENGINE ---
+        const COST_TIERS = {
+            economy: { baseRate: 3.50, perMile: 1.50, platformFee: 3.50 },
+            executive: { baseRate: 7.00, perMile: 2.80, platformFee: 4.50 }
+        };
+
+        const TOUR_TIERS = {
+            hourly: { label: "Hourly Dedicated", baseRate: 75.00, perHour: 45.00, platformFee: 15.00 },
+            winery: { label: "Winery Scenic", baseRate: 150.00, perHour: 60.00, platformFee: 25.00 },
+            historical: { label: "Historical Monuments", baseRate: 110.00, perHour: 50.00, platformFee: 20.00 }
+        };
+
+        function calculateCurrentQuote() {
+            const isTour = document.getElementById('ride-category').value === 'tour';
+            let base = 0;
+            let variableCost = 0;
+            let platform = 0;
+            let total = 0;
+
+            if (!isTour) {
+                // Standard Pricing Logic
+                const tier = document.getElementById('pass-tier').value;
+                const distance = parseFloat(document.getElementById('pass-distance').value) || 0;
+                const rates = COST_TIERS[tier];
+
+                base = rates.baseRate;
+                variableCost = distance * rates.perMile;
+                platform = rates.platformFee;
+                total = base + variableCost + platform;
+            } else {
+                // Tour Pricing Logic (Phase 4)
+                const tourType = document.getElementById('tour-type').value;
+                const hours = parseFloat(document.getElementById('tour-hours').value) || 0;
+                const rates = TOUR_TIERS[tourType];
+
+                base = rates.baseRate;
+                variableCost = hours * rates.perHour;
+                platform = rates.platformFee;
+                total = base + variableCost + platform;
+            }
+
+            return {
+                base: base.toFixed(2),
+                variable: variableCost.toFixed(2),
+                platform: platform.toFixed(2),
+                total: total.toFixed(2)
+            };
+        }
+
+        function recalculateQuotes() {
+            const quote = calculateCurrentQuote();
+            document.getElementById('rec-base').innerText = `$${quote.base}`;
+            document.getElementById('rec-variable').innerText = `$${quote.variable}`;
+            document.getElementById('rec-platform').innerText = `$${quote.platform}`;
+            document.getElementById('rec-total').innerText = `$${quote.total}`;
+        }
+
+        function toggleTourInputs() {
+            const cat = document.getElementById('ride-category').value;
+            if (cat === 'tour') {
+                document.getElementById('form-standard').classList.add('hidden');
+                document.getElementById('form-tour').classList.remove('hidden');
+            } else {
+                document.getElementById('form-standard').classList.remove('hidden');
+                document.getElementById('form-tour').classList.add('hidden');
+            }
+            recalculateQuotes();
+        }
+
+        // --- PHASE 5: USER STATE & ROUTING SYNCHRONIZATION ---
+        
+        function switchView(role) {
+            state.activeRole = role;
+            
+            // Switch Buttons CSS classes
+            document.getElementById('btn-passenger').classList.remove('active');
+            document.getElementById('btn-driver').classList.remove('active');
+            document.getElementById(`btn-${role}`).classList.add('active');
+
+            // Switch View Blocks
+            document.getElementById('view-passenger').classList.remove('active-panel');
+            document.getElementById('view-driver').classList.remove('active-panel');
+            document.getElementById(`view-${role}`).classList.add('active-panel');
+            
+            syncUIState();
+        }
+
+        function toggleDutyState() {
+            state.driverOnline = !state.driverOnline;
+            const badge = document.getElementById('driver-status-badge');
+            const btn = document.getElementById('btn-toggle-duty');
+
+            if (state.driverOnline) {
+                badge.innerText = "ONLINE";
+                badge.className = "badge badge-online";
+                btn.innerText = "Go Offline (Duty)";
+                btn.style.backgroundColor = "var(--danger-red)";
+            } else {
+                badge.innerText = "OFFLINE";
+                badge.className = "badge badge-offline";
+                btn.innerText = "Go Active (Online Duty)";
+                btn.style.backgroundColor = "#3b82f6";
+            }
+            syncUIState();
+        }
+
+        // --- TRIP INITIATION ---
+        function requestRideBooking() {
+            const isTour = document.getElementById('ride-category').value === 'tour';
+            const quote = calculateCurrentQuote();
+            
+            // Generate structured active request
+            state.activeJob = {
+                type: isTour ? 'tour' : 'standard',
+                pickup: isTour ? document.getElementById('tour-pickup').value : document.getElementById('pass-pickup').value,
+                destination: isTour ? `Guided Charter (${document.getElementById('tour-type').value})` : document.getElementById('pass-dest').value,
+                meta: isTour ? `${document.getElementById('tour-hours').value} Hours` : `${document.getElementById('pass-distance').value} Miles`,
+                totalFare: quote.total
+            };
+
+            state.jobStatus = 'requested';
+            syncUIState();
+        }
+
+        // Driver Actions
+        function driverAcceptJob() {
+            state.jobStatus = 'matched';
+            syncUIState();
+        }
+
+        function driverRejectJob() {
+            state.activeJob = null;
+            state.jobStatus = 'idle';
+            syncUIState();
+        }
+
+        function driverMarkArrived() {
+            state.jobStatus = 'driver_arrived';
+            syncUIState();
+        }
+
+        function driverStartRide() {
+            state.jobStatus = 'in_progress';
+            syncUIState();
+        }
+
+        function driverEndRide() {
+            state.jobStatus = 'awaiting_payment';
+            syncUIState();
+        }
+
+        // Passenger Security Verification
+        function evalSafetyGate() {
+            const v1 = document.getElementById('v1').checked;
+            const v2 = document.getElementById('v2').checked;
+            const v3 = document.getElementById('v3').checked;
+            
+            const payBtn = document.getElementById('pay-btn');
+            if (v1 && v2 && v3) {
+                payBtn.disabled = false;
+            } else {
+                payBtn.disabled = true;
+            }
+        }
+
+        function executeRidePayment() {
+            // Log payments & update driver metrics
+            if (state.activeJob) {
+                state.driverShiftEarnings += parseFloat(state.activeJob.totalFare);
+                document.getElementById('earnings-display').innerText = `$${state.driverShiftEarnings.toFixed(2)}`;
+            }
+            state.jobStatus = 'complete';
+            syncUIState();
+        }
+
+        function restartSystemState() {
+            // Reset checking element status
+            document.getElementById('v1').checked = false;
+            document.getElementById('v2').checked = false;
+            document.getElementById('v3').checked = false;
+            document.getElementById('pay-btn').disabled = true;
+
+            state.activeJob = null;
+            state.jobStatus = 'idle';
+            syncUIState();
+        }
+
+        // Core State Engine synchronizing Passenger UI & Driver Dashboard in real-time
+        function syncUIState() {
+            const passBanner = document.getElementById('pass-state-banner');
+            const dispatchEmpty = document.getElementById('dispatch-empty');
+            const dispatchCard = document.getElementById('dispatch-card');
+            const driverProgress = document.getElementById('driver-progress-card');
+            const driverProgressBanner = document.getElementById('driver-progress-banner');
+            const driverActionBtn = document.getElementById('driver-action-btn');
+            const safetyModule = document.getElementById('safety-verify-module');
+            const bookingCta = document.getElementById('booking-cta');
+
+            // Reset visibility tags
+            dispatchCard.classList.add('hidden');
+            dispatchEmpty.classList.add('hidden');
+            driverProgress.classList.add('hidden');
+            safetyModule.classList.add('hidden');
+            bookingCta.disabled = false;
+
+            // STATE-DRIVEN SWITCHES
+            switch (state.jobStatus) {
+                case 'idle':
+                    passBanner.className = "alert-banner info-alert";
+                    passBanner.innerText = "System Idle. Book a ride or tour to initiate driver dispatch matching.";
+                    if (state.driverOnline) {
+                        dispatchEmpty.classList.remove('hidden');
+                        dispatchEmpty.innerText = "Awaiting coordinate allocation requests...";
+                    } else {
+                        dispatchEmpty.classList.remove('hidden');
+                        dispatchEmpty.innerText = "Go Active (Online) to accept bookings.";
+                    }
+                    break;
+
+                case 'requested':
+                    bookingCta.disabled = true;
+                    passBanner.className = "alert-banner";
+                    passBanner.innerText = "Matching with drivers nearby. Please monitor dispatch updates.";
+                    
+                    if (state.driverOnline && state.activeJob) {
+                        dispatchCard.classList.remove('hidden');
+                        document.getElementById('disp-badge').innerText = state.activeJob.type === 'tour' ? 'Private Tour' : 'Standard Ride';
+                        document.getElementById('disp-badge').className = state.activeJob.type === 'tour' ? 'badge badge-tour' : 'badge badge-online';
+                        document.getElementById('disp-payout').innerText = `$${state.activeJob.totalFare}`;
+                        document.getElementById('disp-pickup').innerText = state.activeJob.pickup;
+                        document.getElementById('disp-dest').innerText = state.activeJob.destination;
+                        document.getElementById('disp-metadata').innerText = `Metrics: ${state.activeJob.meta}`;
+                    } else {
+                        dispatchEmpty.classList.remove('hidden');
+                        dispatchEmpty.innerText = "Request active, but no drivers are online to accept it.";
+                    }
+                    break;
+
+                case 'matched':
+                    bookingCta.disabled = true;
+                    passBanner.className = "alert-banner info-alert";
+                    passBanner.innerText = "Driver Matched! Car SV-1092 is heading to your pickup location.";
+                    
+                    driverProgress.classList.remove('hidden');
+                    driverProgressBanner.innerText = `Matched with Passenger. Head to: ${state.activeJob.pickup}`;
+                    driverActionBtn.innerText = "Arrived at Pickup";
+                    driverActionBtn.onclick = driverMarkArrived;
+                    break;
+
+                case 'driver_arrived':
+                    bookingCta.disabled = true;
+                    passBanner.className = "alert-banner";
+                    passBanner.innerText = "⚠️ DRIVER HAS ARRIVED. Please check verification details below.";
+                    
+                    safetyModule.classList.remove('hidden'); // Unlock check boxes for passengers
+                    
+                    driverProgress.classList.remove('hidden');
+                    driverProgressBanner.innerText = "Awaiting Safety Verification from passenger...";
+                    driverActionBtn.innerText = "Passenger Verified & Boarded (Start Route)";
+                    driverActionBtn.onclick = driverStartRide;
+                    break;
+
+                case 'in_progress':
+                    bookingCta.disabled = true;
+                    passBanner.className = "alert-banner info-alert";
+                    passBanner.innerText = `Enjoy your trip. Navigating to: ${state.activeJob.destination}`;
+                    
+                    driverProgress.classList.remove('hidden');
+                    driverProgressBanner.innerText = `En Route to Destination: ${state.activeJob.destination}`;
+                    driverActionBtn.innerText = "Arrive at Destination";
+                    driverActionBtn.onclick = driverEndRide;
+                    break;
+
+                case 'awaiting_payment':
+                    bookingCta.disabled = true;
+                    passBanner.className = "alert-banner";
+                    passBanner.innerText = "Awaiting Passenger Payment Authorization...";
+                    
+                    driverProgress.classList.remove('hidden');
+                    driverProgressBanner.innerText = "Arrived. Passenger completing in-app secure payment.";
+                    driverActionBtn.innerText = "Waiting for payment verification...";
+                    driverActionBtn.onclick = null;
+                    break;
+
+                case 'complete':
+                    // Switch screen inside APP Simulator
+                    document.getElementById('step-request').classList.add('hidden');
+                    document.getElementById('step-verify').classList.add('hidden');
+                    document.getElementById('step-complete').classList.remove('hidden');
+                    break;
+            }
+        }
+
+        function restartApp() {
+            document.getElementById('step-complete').classList.add('hidden');
+            document.getElementById('step-request').classList.remove('hidden');
+            restartSystemState();
+        }
+
+        // --- INITIAL RUNTIME INVOCATION ---
+        recalculateQuotes();
+    </script>
+</body>
+</html>
